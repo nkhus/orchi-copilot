@@ -135,8 +135,8 @@ A request passes from role to role through Orchi, never inside one crew. A resea
 planner ends with `<id> planned: #<n>[, #<m>]`, and Orchi starts a designer for each ready Design Epic and a dev lead
 for each other ready standalone Task or Epic it planned; for an Initiative, each of its ready Epics, never the
 Initiative itself. Ready items that do not block one another run at once, each crew in its own worktree and branch,
-within the [Limits](#limits); an item with an open blocker starts when Orchi sees the blocker closed, on Reconcile or
-on the `done` or `merged` that closes it. Before starting two items at once, Orchi compares the core files and shared
+within the [Limits](#limits); an item with an open blocker starts when Orchi sees the blocker closed and no crew still
+holds it, on Reconcile or on its `done` (so an Initiative's Epic finishes its step back and structure note first). Before starting two items at once, Orchi compares the core files and shared
 seams their Issues name ([planning](planning.md#agree-the-breakdown)): when both change the same one and the two Issues
 do not both record the seam's agreed contract, it starts the first in plan order and the other once the first has
 merged. A crew that finds its request belongs to another role, such as a planner
@@ -374,7 +374,7 @@ worktree.
 A run the crew should not wait on, such as a check run of more than a few minutes, the full suites, a stand, or a
 real-path run, goes to a verifier: a background `task` subagent with `agent_type: general-purpose`, briefed to work in
 a detached worktree of the head (`git worktree add --detach <crew worktree>/.orchi-tmp/worktrees/verify-<n> <commit>`),
-run the named checks, wait for any shared slot itself, edit nothing, report each check's command, result, and counts
+run the named checks (after the crew holds any [shared resource](#shared-resources) grant the run writes or locks), edit nothing, report each check's command, result, and counts
 and the commit it ran on, and remove the worktree. A crew keeps its own turns short: it runs no long command and polls
 no run, and reads each result when its subagent reports.
 
@@ -424,7 +424,7 @@ Reconcile, Orchi reads `get_sessions_status`: for each crew, whether it is busy 
 - A question or plan is handled as Questions and plans says.
 - A `last_error` or an interruption: Orchi tells the user once which crew, what it holds, and the error in plain words,
   with its remedy when the app gives one, and sends the crew its assignment again once the cause is gone.
-- A crew that holds work, waits for no other Issue and no merge of its PR, and has been idle without a report is asked
+- A crew that holds work, waits for no other Issue, shared resource grant, or merge of its PR, and has been idle without a report is asked
   `<id> status?` once; it answers `<id> status: <what it does and what it waits for>`, or
   `<id> cannot continue: <reason>`. When it does not answer by the next Reconcile, Orchi tells the user which crew is
   stuck, since when, and what it will do. Being idle alone never ends a crew's work: only `release` does.

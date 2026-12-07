@@ -62,8 +62,11 @@ why, and until when, each with its `confirmed:` verdict; an unconfirmed one is a
 
 A blocker states the violated criterion, concrete causal path, consequence, and
 evidence. A `major` is a demonstrated defect that a user or the next change will
-hit, with its scenario and the requirement or rule it breaks; a finding without
-both is `minor` or `advisory`, listed and never repaired. A review that finds
+hit, with its scenario and the requirement or rule it breaks — or, on the
+Simplicity axis, a whole copy-pasted sibling module, an unused file, layer, or
+option with no real caller, or a custom abstraction replacing a native pattern
+that later changes would have to carry or work around; a finding without that
+basis is `minor` or `advisory`, listed and never repaired. A review that finds
 nothing is an expected result: never raise a severity to have something to
 report. Deduplicate root causes. Advisory style, speculative concerns, and
 unrelated existing defects do not become required repair Tasks. In a proof of

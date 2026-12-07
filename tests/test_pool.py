@@ -114,6 +114,10 @@ def test_direct_tasks_skip_the_planner_but_keep_the_issue_review_and_merge():
         assert phrase in pool, phrase
     assert 'other than an Initiative\'s Epic or a Direct Task' in entry
     assert 'the work is a [Direct Task](../orchi-core/references/pool.md#direct-tasks)' in deliver
+    assert '[Task form](../orchi-core/assets/issues/task.yml)' in deliver
+    assert 'in the repository\'s issue form' not in deliver
+    assert 'Requested by: @<the user\'s login>' in deliver
+    assert 'add the `Task` label if missing' in deliver
     assert 'continue with step 2 on that Issue' in deliver
 
 
@@ -121,8 +125,10 @@ def test_shared_resources_go_to_one_crew_at_a_time_without_a_state_store():
     pool, entry = prose(REFERENCES / 'pool.md'), prose(SKILLS / 'orchi/SKILL.md')
     for phrase in ('`<id> needs <resource>: <why>`', '`<resource> yours`', '`<id> <resource> free`',
                    'one crew at a time, in the order asked', 'keeps the holder and the queue in its conversation',
-                   'needs no grant', 'it holds whose change is done and checked, or undone'):
+                   'needs no grant', 'it holds whose change is done and checked, or undone',
+                   'shared resource grant, or merge of its PR'):
         assert phrase in pool, phrase
+    assert 'wait for any shared slot itself' not in pool
     assert '`<resource> free`: grant as Shared resources says' in entry
 
 
@@ -135,6 +141,9 @@ def test_parallel_items_are_checked_for_shared_seams():
 
 def test_a_long_autonomous_run_shows_its_structure_to_the_user():
     pool, review = prose(REFERENCES / 'pool.md'), prose(REFERENCES / 'review-delivery.md')
+    entry = prose(SKILLS / 'orchi/SKILL.md')
     assert 'post a short structure note on the Initiative' in review
     assert '`continue, or simplify first in <the next Epic>?`' in pool
     assert 'starts no other Epic of the Initiative until they answer' in pool
+    assert 'no crew still holds it, on Reconcile or on its `done`' in pool
+    assert 'handle any Epic structure note per Autonomous mode' in entry

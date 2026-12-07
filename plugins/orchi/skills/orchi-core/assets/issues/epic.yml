@@ -66,7 +66,7 @@ body:
     id: surfaces
     attributes:
       label: Affected surfaces
-      description: Code, schema, contract, test, and documentation areas expected to change.
+      description: Code, schema, contract, test, and documentation areas expected to change, including core files and shared seams another Epic may also change, and any shared resource outside Git this Epic writes.
     validations:
       required: true
   - type: textarea

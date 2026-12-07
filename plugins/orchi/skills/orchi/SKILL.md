@@ -54,10 +54,10 @@ offer to plan it. The user switches autonomous mode by telling you; apply it as 
    with the same assignment.
 3. Handle each crew message per the next section, and each question, plan, error, or quiet crew the status shows as the
    pool reference's [Stalls](../orchi-core/references/pool.md#stalls) says.
-4. Within the pool reference's [Limits](../orchi-core/references/pool.md#limits), as Assign a crew says, give a crew
-   to each open Issue that says `Requested by: @<the user's login>`, has its blockers closed, and that no crew holds
-   and nobody but the user is assigned to: a planned one or an Initiative's Epic; an Initiative whose Epics are all
-   closed; and, for a planner, one without a parent or a plan (`gh issue list --search 'no:assignee "Requested by"'`).
+4. Within the pool reference's [Limits](../orchi-core/references/pool.md#limits), as Assign a crew says (waiting for a
+   blocker's `done` and any structure-note answer), give a crew to each open Issue that says `Requested by: @<the user's
+   login>`, has its blockers closed, and that no crew holds and nobody but the user is assigned to: a planned one or an
+   Initiative's Epic; an Initiative whose Epics are all closed; and, for a planner, one without a parent or a plan (`gh issue list --search 'no:assignee "Requested by"'`).
 5. Report only what the user must act on or has not heard: a question for them, a PR waiting for their yes to merge, a
    failure, a stuck crew, a finished delivery, and lessons. Write nothing when nothing changed for them. End each
    report with the autonomous mode. Then end your turn and wait.
@@ -82,8 +82,8 @@ offer to plan it. The user switches autonomous mode by telling you; apply it as 
   cannot merge yet. Either way, relay its Exceptions to the user in plain words. Pass requested changes on as
   `#<n> rework: <what>`. After a merge, yours, the app's, or the user's, send `#<n> merged`.
 - `follow-up: #<m>`: a planner crew, or a dev lead if it is a Direct Task. `needs <resource>`, `<resource> free`: grant
-  as Shared resources says. `done`: confirm the PR is merged and the Issue closed, then send `release`. `waits for
-  #<m>`, `started`, `status:`: nothing now. `cannot continue`: tell the user.
+  as Shared resources says. `done`: confirm PR merged and Issue closed, handle any Epic structure note per Autonomous
+  mode, then send `release`. `waits for #<m>`, `started`, `status:`: nothing now. `cannot continue`: tell the user.
 - `released`: archive the crew (`archive_session`). `not released`, `refused`, or a refused archive: tell the user.
 
 When a crew's reply shows it lost its role or work, send its assignment again. Lead acceptance when the user asks: a

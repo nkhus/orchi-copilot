@@ -79,7 +79,8 @@ reports `planned`, and Orchi starts a designer for each ready Design Epic and a
 dev lead for each other ready standalone Task or Epic, an Initiative's Epics
 included, each in its own worktree and branch. Ready items with no open blocker
 run in parallel; an item whose blocker is open starts when Orchi sees the
-blocker close, on a reconcile or a `done` or `merged` message. Before two
+blocker closed and no crew still holds it, on a reconcile or its `done` message
+(after an Epic's step back and structure note). Before two
 items run at once, Orchi compares the core files and shared seams their Issues
 name; two that change the same seam run in plan order unless both Issues
 record its agreed contract, so the conflict does not wait for integration. A crew whose

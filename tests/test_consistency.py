@@ -173,6 +173,8 @@ def test_one_reviewer_keeps_four_axes_including_simplicity():
     assert "four separate axes: Spec, Standards, Tests, and Simplicity" in reviewer
     assert "Simplicity (most severe first):" in reviewer and "caller: <real callers, or none>" in reviewer
     assert "Keep four axes apart" in review and "no real caller" in review
+    for text in (reviewer, review):
+        assert "whole copy-pasted sibling module" in text
 
 
 def test_docs_contracts_and_preflight_rules_have_one_home():
@@ -184,4 +186,7 @@ def test_docs_contracts_and_preflight_rules_have_one_home():
     execution = prose("orchi-core/references/execution.md")
     assert "the tool versions CI pins" in execution and "permission scopes the run needs" in execution
     assert "decision-log IDs" in prose("orchi-core/roles/orchi-reviewer.md")
+    epic_form, task_form = prose("orchi-core/assets/issues/epic.yml"), prose("orchi-core/assets/issues/task.yml")
+    assert "core files and shared seams" in epic_form and "shared resource outside Git" in epic_form
+    assert "service and permission scopes" in task_form
 

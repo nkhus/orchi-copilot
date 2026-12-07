@@ -24,7 +24,7 @@ body:
     id: prerequisites
     attributes:
       label: Prerequisites
-      description: Results that must already exist on the working branch, with Task or Epic references, or "None".
+      description: Results that must already exist on the working branch, with Task or Epic references, or "None"; for a check against a live service, the access it needs (service and permission scopes) and that it has been confirmed.
     validations:
       required: true
   - type: textarea

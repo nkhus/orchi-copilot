@@ -141,8 +141,11 @@ Reuse completed Epic reviews; do not repeat them. Focus on:
 Read full changed files where needed, not only hunks. Confirm each suspected
 defect with concrete inputs or code paths before reporting it. Grade it `major`
 only when a user or the next change will hit it, with its scenario and the
-requirement or rule it breaks; otherwise `minor` or `advisory`. Finding nothing
-is a valid review: report "none" rather than grading a finding up.
+requirement or rule it breaks — or, for Simplicity, a whole copy-pasted sibling
+module, an unused file, layer, or option with no real caller, or a custom
+abstraction replacing a native pattern that later changes would have to carry or
+work around; otherwise `minor` or `advisory`. Finding nothing is a valid review:
+report "none" rather than grading a finding up.
 
 ## Report format
 
