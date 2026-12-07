@@ -14,7 +14,7 @@ defines the rules; this page says how they fit the app.
 | Part | Defined in |
 | --- | --- |
 | Orchi, the entry: start, requests, reconcile, crew events, what it never does | `plugins/orchi/skills/orchi/SKILL.md` |
-| Sessions, roles, repository preparation, assignment, messages, questions and plans, autonomous mode, merge, writers, release, stalls, limits, status, updates, remote control, follow-ups, Initiatives, lessons | `plugins/orchi/skills/orchi-core/references/pool.md` |
+| Sessions, roles, repository preparation, assignment, Direct Tasks, messages, questions and plans, autonomous mode, merge, writers, shared resources, release, stalls, limits, status, updates, remote control, follow-ups, Initiatives, lessons | `plugins/orchi/skills/orchi-core/references/pool.md` |
 | Repository preparation | `plugins/orchi/skills/orchi-core/scripts/setup.py` ([installation](installation.md#repository-setup)) |
 
 ## Orchi
@@ -65,7 +65,7 @@ crew invokes its role's skill:
 | Researcher | `orchi-explore` | One idea, with the user |
 | Planner | `orchi-plan` or `orchi-standards` | One request, Exploration, Issue that needs a plan, or a standards audit |
 | Designer | `orchi-design` | One standalone Design Epic, with the user |
-| Dev lead | `orchi-deliver` | One standalone Task or Epic, one Epic of an Initiative, or an Initiative whose Epics are all closed, for its final integration |
+| Dev lead | `orchi-deliver` | One standalone Task or Epic, a Direct Task from an agreed brief, one Epic of an Initiative, or an Initiative whose Epics are all closed, for its final integration |
 
 Before giving a crew an Issue, Orchi takes it by assigning the user
 (`gh issue edit <n> --add-assignee @me`) and writes nothing in its body; the
@@ -79,12 +79,25 @@ reports `planned`, and Orchi starts a designer for each ready Design Epic and a
 dev lead for each other ready standalone Task or Epic, an Initiative's Epics
 included, each in its own worktree and branch. Ready items with no open blocker
 run in parallel; an item whose blocker is open starts when Orchi sees the
-blocker close, on a reconcile or a `done` or `merged` message. A crew whose
+blocker closed and no crew still holds it, on a reconcile or its `done` message
+(after an Epic's step back and structure note). Before two
+items run at once, Orchi compares the core files and shared seams their Issues
+name; two that change the same seam run in plan order unless both Issues
+record its agreed contract, so the conflict does not wait for integration. A crew whose
 request belongs to another role reports `needs a <role>`, and Orchi starts that
 role. Each request the user makes gets a crew at once; a plan's ready items,
 and work Orchi takes by itself, wait while three crews hold work, unless the
 user names another pool size. An Initiative goes to a dev lead for its final
 integration once every Epic is closed and no crew holds one.
+
+A small change whose outcome the user has already stated, a small obvious
+follow-up, or a request the user asks to build without planning ("fast fix",
+"no planning", "one crew") is a Direct Task: Orchi restates the outcome in one
+line and, on the user's yes, gives it to a dev lead with `direct: <brief>`,
+with no planner crew. The dev lead files the brief as a standalone Task Issue,
+fills its readiness items from the code, and delivers it like any standalone
+Task: its own branch, a PR to main, CI, the Task review, and the merge on the
+user's word. When the work grows past the brief, it reports `needs a planner`.
 
 Only Orchi starts sessions. Child sessions of a Copilot Project cannot call
 `create_session`, and one owner for every session keeps the pool visible in the
@@ -105,6 +118,14 @@ should not wait on (the full suites, a stand, a real-path run) go to a verifier,
 a background `task` subagent with `agent_type: general-purpose` in a detached
 worktree of the head it checks. A crew runs at most three writers and verifiers
 at once, and removes their worktrees when it is released.
+
+Worktrees do not separate what lives outside Git: a shared test environment,
+remote state, a deployed service, or a machine-wide sign-in. A crew that must
+change one asks Orchi `<id> needs <resource>` and waits for `<resource> yours`;
+Orchi grants each resource to one crew at a time, in the order asked, keeps the
+holder and the queue only in its conversation, and grants the next on
+`<resource> free`. Reading the resource needs no grant. A holder lost without
+`free` leaves the resource to the user's decision, since it may be half-changed.
 
 ## Messages
 
@@ -155,6 +176,14 @@ pool keeps moving while the user is away; it removes the automation when the
 mode goes off, and on start it reads the mode from whether that automation
 exists.
 
+At each Epic's step back, before its `done`, its dev lead posts a short
+structure note on the Initiative: what the Epic added (modules, layers, shared abstractions), how much
+the code and checks grew, and the Simplicity findings it left. Orchi passes it
+on in its next report; when the note leaves a Simplicity `major` or a new shared
+abstraction that later Epics would build on, Orchi asks the user whether to
+continue or simplify first, even in autonomous mode, and starts no other Epic
+of the Initiative until they answer.
+
 ## Merge
 
 Agent Merge, the app's PR shepherd, addresses review comments, fixes CI,
@@ -182,7 +211,7 @@ final integration and its final PR into main.
 ## Release and stalls
 
 When a crew's work is done, Orchi sends `release`; the crew stops its
-subagents, removes their worktrees, confirms nothing would be lost, and replies `released`, and Orchi
+subagents, removes their worktrees, frees the shared resources whose change is done and checked, confirms nothing would be lost, and replies `released`, and Orchi
 archives it with `archive_session`, which keeps its history. Nobody deletes a
 session, and Orchi archives only a released crew.
 
@@ -235,3 +264,7 @@ delete it when it no longer holds.
 | Orchi takes an Issue by assigning the user; a crew's session, role, and Issue live in its assignment and reports, and crew names, the Summary, the mode, and the pool size appear only on the user's board | Other people and assistants must see ordinary GitHub state: an assignee and a branch say the work is taken | Claim lines in Issue bodies, an `in-progress` label, a pinned pool Issue, `decided by Orchi` in decision logs (reversed in [nkhus/orchi-copilot#7](https://github.com/nkhus/orchi-copilot/issues/7)) | [nkhus/orchi-copilot#7](https://github.com/nkhus/orchi-copilot/issues/7) |
 | Work anyone else took, assigned or with a linked branch or PR, is taken for the pool too, and Orchi takes by itself only Issues that say `Requested by: @<the user's login>` | A person or another assistant may work in the repository without knowing about Orchi | Labels that mark Orchi's own work (reversed in [nkhus/orchi-copilot#7](https://github.com/nkhus/orchi-copilot/issues/7)) | [nkhus/orchi-copilot#7](https://github.com/nkhus/orchi-copilot/issues/7) |
 | What setup writes prescribes no way of tracking work: no Issue rules in `AGENTS.md` and no labels; Orchi tracks its own work in Issues and creates a missing type label when it first files such an Issue | The repository belongs to the team, and only Orchi's pool needs its work in Issues; other developers keep their own way of tracking | Setup creating the type labels, and `AGENTS.md` telling everyone to track work in Issues and leave taken Issues alone, both reversed | [#7](https://github.com/nkhus/orchi-copilot/issues/7) |
+| A small, clear change agreed in the conversation, a small follow-up, or a request the user asks to build without planning goes to a dev lead as a Direct Task, with no planner crew; the dev lead files it as a standalone Task Issue and delivers it with its branch, PR, CI, Task review, and the user's merge | A production run spent a planner crew's whole lifecycle on one-line fixes and follow-ups whose outcome the user had already stated; the Issue, review, and merge gate are the safety net, not the plan | Skipping the Issue; making the review optional for direct work; a planner for every change | [#14](https://github.com/nkhus/orchi-copilot/pull/14) |
+| Shared resources outside Git are granted by Orchi to one crew at a time, in the order asked, with `<resource> yours` and `<resource> free`; reads need no grant | Worktrees do not isolate a shared environment, remote state, or a machine-wide sign-in, and two crews changing one at once broke each other's runs in a production run; the holder and queue live in Orchi's conversation, so no state store is needed | A lock file or state database; letting crews coordinate among themselves | [#14](https://github.com/nkhus/orchi-copilot/pull/14) |
+| Before two items run at once, Orchi compares the core files and seams their Issues name, and runs them in plan order unless the seam's contract is recorded in both | Parallel Epics that changed the same core files met their conflict only at integration | Discovering overlaps at merge time; serializing every pair of Epics | [#14](https://github.com/nkhus/orchi-copilot/pull/14) |
+| In autonomous mode, each Epic's step back posts a structure note, and Orchi asks the user before later Epics build on a new shared abstraction or an unrepaired Simplicity `major` | In a long autonomous run, structure grew across Epics with nobody deciding it; the question is about cost, not code | A review gate per Epic; no checkpoint while autonomous | [#14](https://github.com/nkhus/orchi-copilot/pull/14) |

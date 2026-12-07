@@ -145,7 +145,16 @@ Check that:
   its crews land in the right repository;
 - a planner's `planned` makes Orchi start one dev lead per ready Epic without
   an open blocker, in parallel, and a blocked Epic's dev lead once its blocker
-  closes; no crew starts a session;
+  closes; no crew starts a session; two Epics whose Issues name the same core
+  seam without a recorded contract start in plan order;
+- "fast fix" on a small change starts a dev lead with `direct:`, no planner; it
+  files a Task Issue, opens a PR to main after the Task review, and reports
+  `needs a planner` when the change grows;
+- two crews that both change one shared resource outside Git get
+  `<resource> yours` one at a time, and the second starts its change only after
+  the first reports `<resource> free`;
+- in autonomous mode, an Epic's structure note reaches Orchi's report, and a
+  Simplicity `major` it leaves makes Orchi ask before the next Epic starts;
 - two parallel Tasks go to two background writer subagents of the dev lead in
   `task/<slug>` worktrees under `.orchi-tmp/worktrees/`, which commit there and
   are merged into the Epic branch; a verifier subagent's results reach the PR,

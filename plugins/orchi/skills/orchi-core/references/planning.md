@@ -235,7 +235,10 @@ in addition.
 
 Design shared contracts before independent Epics depend on them. When a contract
 is not implemented yet, make its producer Epic a native blocker instead of
-assuming its output exists. Check coverage from Epic acceptance to Tasks, avoiding
+assuming its output exists. Compare the core files and shared seams each Epic
+names (readiness item 7): two Epics that change the same one either get a native
+blocker between them or both record the seam's agreed contract, so a conflict
+surfaces in planning, not at integration. Check coverage from Epic acceptance to Tasks, avoiding
 both missing integration work and Tasks that merely restate template fields.
 
 A documentation-only outcome needs no fake code Tasks. If the decomposition changes

@@ -115,7 +115,9 @@ Orchi archives the crew.
 **Work moves forward on its own.** When a researcher finishes shaping an idea,
 Orchi starts a planner for it; when a planner finishes, Orchi starts a dev lead
 or designer for each ready item, in parallel when nothing blocks them. A dev lead that finds work outside its scope files it, and Orchi gives
-it to a planner.
+it to a planner. A small change you have already described, or one you ask to
+build without planning, skips the planner and goes straight to a dev lead, with
+the same Issue, branch, review, and merge.
 
 **The ceremony scales with the work:**
 
@@ -166,7 +168,7 @@ rigorous review are the gate.
   CI step that no longer fails needs a recorded exception, and each exception
   reaches you in plain words.
 - **One full review, precise repairs.** Each result is reviewed for spec, scope,
-  standards, and tests, plus a design audit when the UI changes. Only
+  standards, tests, and simplicity, plus a design audit when the UI changes. Only
   demonstrated defects are repaired, and repairs are rechecked once.
 - **Every PR explains itself.** Evidence for each criterion, every finding and
   its resolution, a merge risk, its exceptions, and its documentation impact.

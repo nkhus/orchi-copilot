@@ -51,7 +51,12 @@ and scoped instructions. Check that the actual branch matches the issue.
 Implement Tasks in sequence on the Epic branch; Tasks have no PR of their own. A
 pool dev lead's Tasks on different files run in parallel on `task/<slug>`
 branches that merge into the Epic branch ([pool](pool.md#writers)). Assign yourself to the current Task. Update code, tests, and owning
-documentation together, writing tests per [testing](testing.md). Run the checks
+documentation together, writing tests per [testing](testing.md). Before the first
+local check, compare the tool versions CI pins (its workflows, version files, and
+lock files) with those on `PATH`, and run the pinned ones, so version skew neither
+hides nor invents a failure. Before a run against a live service, confirm the
+credential reaches it with the permission scopes the run needs; access only the
+user can grant is a question for them before the run, not a finding after it. Run the checks
 that establish the Task's acceptance and record the result, the red evidence,
 and the commit in the shared PR. A failing check is unresolved
 work; an unavailable environment is a verification limitation, not evidence of
