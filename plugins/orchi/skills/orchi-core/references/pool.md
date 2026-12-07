@@ -106,6 +106,7 @@ Orchi routes each request to a role:
 | --- | --- | --- |
 | An idea, a new project, or a strategic choice | Researcher | `orchi-explore` with the idea or `#<exploration>` |
 | A clear request, a fix, an Issue that needs a plan, or a shaped Exploration | Planner | `orchi-plan` with the request or `#<n>` |
+| A small change agreed in the conversation, or one the user asks to build without planning | Dev lead | `orchi-deliver` with `direct: <brief>` or `direct: #<n>` ([Direct Tasks](#direct-tasks)) |
 | Setting up or auditing the project's engineering standards | Planner | `orchi-standards` with the request, `#<exploration>`, or `audit` |
 | A ready Design Epic, planned or named by the user | Designer | `orchi-design` with `#<n>` |
 | A ready standalone Task or Epic, an Epic of an Initiative included, planned or named by the user | Dev lead | `orchi-deliver` with `#<n>` |
@@ -135,11 +136,15 @@ planner ends with `<id> planned: #<n>[, #<m>]`, and Orchi starts a designer for 
 for each other ready standalone Task or Epic it planned; for an Initiative, each of its ready Epics, never the
 Initiative itself. Ready items that do not block one another run at once, each crew in its own worktree and branch,
 within the [Limits](#limits); an item with an open blocker starts when Orchi sees the blocker closed, on Reconcile or
-on the `done` or `merged` that closes it. A crew that finds its request belongs to another role, such as a planner
+on the `done` or `merged` that closes it. Before starting two items at once, Orchi compares the core files and shared
+seams their Issues name ([planning](planning.md#agree-the-breakdown)): when both change the same one and the two Issues
+do not both record the seam's agreed contract, it starts the first in plan order and the other once the first has
+merged. A crew that finds its request belongs to another role, such as a planner
 whose idea needs strategic decisions, reports `<id> needs a <role>: <reason>`; Orchi releases it and starts that role
 with the same request.
 
-Orchi gives a dev lead or designer only an open Issue that is planned, or an Epic of an Initiative, with no open
+Orchi gives a dev lead or designer only an open Issue that is planned, an Epic of an Initiative, or a
+[Direct Task](#direct-tasks), with no open
 blocker, and that nobody else has taken: no crew holds it and nobody but the user, whom Orchi assigns when it takes the
 Issue, is assigned to it (`ready` in `status.py` covers an Issue nobody is assigned to); for `check`, it confirms the blocker's result reached the target first. `status.py` lists Epics and
 Tasks, so for an Initiative Orchi checks that every native blocker is closed as completed
@@ -155,6 +160,23 @@ A Cloud crew's `see it at` links do not open on the user's machine,
 so it shows what changed with screenshots instead. When a crew's session is lost (archived, deleted, or failing every
 turn), Orchi starts a new crew with the same assignment; it resumes from the Issue, its branch, and the PR's
 `Handoff`.
+
+## Direct Tasks
+
+A small change whose outcome is already clear skips the planner crew: a fix or change the user describes with what
+should be different, one reviewable result in one area, with no product or design decision left open and nothing
+users have today removed; a small follow-up or refactor that meets the same bar; and any request the user asks to
+build without planning ("fast fix", "no planning", "one crew"). Orchi restates the outcome in one line in the user's
+words and starts a dev lead on their yes; an explicit ask to skip planning is that yes, and in autonomous mode Orchi
+agrees it. The assignment carries `direct: <the outcome, where the user saw it, and their acceptance, in their words>`,
+or `direct: #<n>` for an Issue that already says it.
+
+The Issue stays the shared record: the dev lead files the brief as a standalone Task with `Requested by`, or completes
+`#<n>`, filling the [Task readiness checklist](readiness.md#task-readiness-checklist) from the code (items marked when
+applicable may say not applicable), and delivers it as a standalone Task: `fix/<slug>`, a PR to main, CI, the Task
+review, and the merge as [Merge](#merge) says. When the work proves larger, needs a decision the brief does not
+settle, or removes or replaces something users can do or see today, it reports `<id> needs a planner: <reason>`, and Orchi releases it and
+starts a planner with the Task.
 
 ## A stream of requests
 
@@ -197,10 +219,10 @@ carried one). A message down passes the existing `assignment_id` for news about 
 | From → to | Message | Purpose |
 | --- | --- | --- |
 | Crew → Orchi | `<id> started`, `#<n> waits for #<m>`, an unasked `<id> status: <what it does and what it waits for>` | `progress` |
-| Crew → Orchi | `<id> needs the user: <question>[, going with <answer>]` | `needs_input` |
-| Crew → Orchi | `<id> shaped: #<exploration>`, `<id> planned: #<n>[, #<m>]`, `<id> declined: <reason>`, `<id> needs a <role>: <reason>`, `#<n> PR ready: <url>[, see it at <local link>]`, `#<n> follow-up: #<m>`, `#<n> done: <url>`, the `<id> status:` that answers `status?`, `<crew> released`, `<crew> not released: <reason>`, `<crew> updated to <version>` | `handoff` |
+| Crew → Orchi | `<id> needs the user: <question>[, going with <answer>]`, `<id> needs <resource>: <why>` | `needs_input` |
+| Crew → Orchi | `<id> shaped: #<exploration>`, `<id> planned: #<n>[, #<m>]`, `<id> declined: <reason>`, `<id> needs a <role>: <reason>`, `#<n> PR ready: <url>[, see it at <local link>]`, `#<n> follow-up: #<m>`, `#<n> done: <url>`, the `<id> status:` that answers `status?`, `<id> <resource> free`, `<crew> released`, `<crew> not released: <reason>`, `<crew> updated to <version>` | `handoff` |
 | Crew → Orchi | `<id> refused: taken`, `<id> cannot continue: <reason>` | `error` |
-| Orchi → crew | `<id> answer: <answer>`, `<id> remark: <the user's words>`, `#<n> rework: <what the user asked>`, `#<m> queued`, `#<m> unqueued`, `#<n> merged`, `<id> status?`, `autonomous <on or off>`, `release` | none |
+| Orchi → crew | `<id> answer: <answer>`, `<id> remark: <the user's words>`, `#<n> rework: <what the user asked>`, `#<m> queued`, `#<m> unqueued`, `#<n> merged`, `<resource> yours`, `<id> status?`, `autonomous <on or off>`, `release` | none |
 
 `<id>` is `#<n>` for a request that is an Issue, otherwise the short slug Orchi gave it in the assignment. A crew whose
 work waits for an Issue it does not hold marks #<n> as blocked by #<m> (`gh issue edit <n> --add-blocked-by <m>`) and reports `#<n> waits for #<m>`; once #<m> has merged, Orchi sends it `#<m> merged`, and the crew goes on.
@@ -291,6 +313,14 @@ question, `continue the Initiative?`, and until the user's yes Orchi starts no o
 none into its branch (Epics in flight go on up to their PR); later Epics go to the user as information in Orchi's next
 report.
 
+At each Epic's step back, before its `done`, its dev lead posts on the Initiative what the Epic added to the structure
+([step back](review-delivery.md#step-back-between-epics)), and Orchi starts no Epic that waited for it before that
+`done`. While autonomous mode is on, Orchi puts the note in its next report in one plain line, so structural debt does
+not compound unseen across a long run. When it names a Simplicity `major` left unrepaired,
+or a new shared abstraction that later Epics would build on, Orchi asks the user in its report, even in autonomous
+mode, what it costs them: `continue, or simplify first in <the next Epic>?`, and starts no other Epic of the Initiative
+until they answer (Epics in flight go on).
+
 In both modes a PR into main whose Verification marks a claim of its main outcome `Limited` or `Not established`
 ([verdicts](testing.md#verdicts)), such as a feature shown only with stubbed services, fixtures, or prepared input,
 merges only on the user's yes to that gap, which Orchi names in plain words. A claim that something works without a
@@ -354,11 +384,26 @@ new writer, in `fix` mode for a single defect. Once a Task's branch has merged a
 happens on the Epic branch in the crew's worktree, and the message that continues the writer names that branch and
 path.
 
+## Shared resources
+
+Worktrees separate files, not what lives outside them: a shared test environment or stand, remote state, a deployed
+service, or a machine-wide sign-in. The planner names such a resource in the Issues that change it
+([readiness](readiness.md#epic-readiness-checklist)). Reading it (status, logs, a plan that takes no lock) needs no
+grant. Anything that changes it, or holds its lock, needs the grant: the crew reports `<id> needs <resource>: <why>`
+and waits for `<resource> yours` before its writer or verifier touches it; meanwhile it works on what does not.
+
+Orchi grants each resource to one crew at a time, in the order asked, and keeps the holder and the queue in its
+conversation and reports only. A holder reports `<id> <resource> free` as soon as its change is done and checked, and
+before `released`; Orchi then sends `<resource> yours` to the next in line. When a holder's session is lost or
+released without `free`, Orchi asks the user before granting it again, since the resource may be half-changed.
+
 ## Release
 
 A crew is released when Orchi sends `release` after its work is done: on `shaped`, `planned`, `declined`,
 `needs a <role>`, or `done`. Orchi sends no second `release` until the first is answered. The crew stops every
-background subagent and run it started, removes the worktrees it added under `.orchi-tmp/worktrees/`, and confirms
+background subagent and run it started, removes the worktrees it added under `.orchi-tmp/worktrees/`, reports `free` each
+[shared resource](#shared-resources) it holds whose change is done and checked, or undone (naming any other one in its
+reply, which Orchi then treats as lost without `free`), and confirms
 nothing would be lost: no uncommitted changes, no commits that are neither merged nor pushed, no unanswered question.
 It returns its worktree to a detached `origin/<default>`, deletes the local branches it
 created whose work is merged, and replies `<name> released`, or `<name> not released: <reason>`.
@@ -437,8 +482,9 @@ keep it off.
 
 A dev lead that finds work outside its agreed scope, or a decision the user must make before more work exists, files
 it as an Issue without a plan, with self-contained context, its source, and `Requested by: @<the user's login>`, and
-reports `#<n> follow-up: #<m>`. Orchi assigns it to a planner crew. A confirmed defect within the agreed scope stays
-with the dev lead.
+reports `#<n> follow-up: #<m>`. Orchi assigns it to a planner crew, or, when it meets the bar of
+[Direct Tasks](#direct-tasks) and the user agrees, to a dev lead with `direct: #<m>`. A confirmed defect within the
+agreed scope stays with the dev lead.
 
 ## Initiatives
 

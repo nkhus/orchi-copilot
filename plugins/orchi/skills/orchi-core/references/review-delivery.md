@@ -33,10 +33,14 @@ the surface briefs and approved comps, and accessibility, with Hallmark's
 review findings; a finding without a requirement, a design-system rule, or an
 accessibility standard behind it is taste, not a defect.
 
-Keep three axes apart, so that a pass on one cannot hide a failure on another:
+Keep four axes apart, so that a pass on one cannot hide a failure on another:
 **Spec** (the Issues' requirements, acceptance, and scenarios, including scope
 creep: behavior no requirement asks for), **Standards** (the repository's rules
-and documentation, and `ENGINEERING.md` where it exists), and **Tests** (per [testing](testing.md#review-the-tests)).
+and documentation, and `ENGINEERING.md` where it exists), **Tests** (per [testing](testing.md#review-the-tests)),
+and **Simplicity** (structure larger than the requirements need: copy-pasted
+sibling modules, files, layers, options, validation, or rules with no real caller
+today, and an abstraction where a native or existing pattern does the job; the
+expected result is the simpler form, named).
 A new or changed test without red evidence or a stated reason goes back to its
 writer like any other missing check. Remove scope creep, or agree it with the
 user and record the decision; never accept it silently.
@@ -114,6 +118,13 @@ checks became slow enough to hold up later Epics. Re-plan what it shows as
 yet started in their Issues, make a restructuring or speed-up the first
 Task of the next affected Epic, and add a Task to an Epic already in flight,
 which its dev lead picks up, instead of pausing it.
+
+Then post a short structure note on the Initiative: the modules, layers, and
+shared abstractions the Epic added, how much the code and its checks grew, and
+the Simplicity findings it left as follow-ups. Orchi brings it to the user in
+autonomous mode as the pool reference's
+[Autonomous mode](pool.md#autonomous-mode) says, so structural debt is seen
+before later Epics build on it.
 
 ## Lessons
 

@@ -18,7 +18,9 @@ standalone small fix.
 2. Gives context: why the result is needed, where it fits in the product or
    system, the relevant current behavior with code evidence (files and symbols,
    or `path:line`), and the output that later work or users consume.
-3. Lists prerequisites, with Task/Epic references, or states "None".
+3. Lists prerequisites, with Task/Epic references, or states "None"; for a
+   check against a live service, the access it needs (service and permission
+   scopes) and that it has been confirmed.
 4. Names the parent Epic as a native sub-issue (when applicable).
 5. Lists numbered requirements (R1, R2, ...), each individually verifiable,
    citing the stable requirement IDs they implement when the project has them.
@@ -74,7 +76,10 @@ until the deferral is resolved.
    chosen over the alternatives considered; or states "no architecture change".
 6. Records the decisions that shape the Epic — each with its question, answer,
    who decided, date, and reason, quoting the user's answers faithfully.
-7. Names affected code, schema, contract, test, and documentation surfaces.
+7. Names affected code, schema, contract, test, and documentation surfaces,
+   including the core files and shared seams it changes that another Epic may
+   also change, and any shared resource outside Git it writes
+   ([pool](pool.md#shared-resources)).
 8. Describes success and failure scenarios, inputs and outputs, risks, and
    expected recovery.
 9. Names its branch and PR target, and has native blocked-by relationships for

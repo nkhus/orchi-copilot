@@ -7,7 +7,8 @@ from conftest import PLUGIN, REFERENCES, SKILLS, read
 
 POOL_ANCHORS = {'sessions', 'roles', 'prepare-the-repository', 'assign-a-crew', 'a-stream-of-requests', 'planner-queue', 'messages',
                 'questions-and-plans', 'autonomous-mode', 'merge', 'writers', 'release', 'stalls', 'limits', 'status',
-                'update-orchi', 'remote-control', 'follow-ups', 'initiatives', 'lessons'}
+                'update-orchi', 'remote-control', 'follow-ups', 'initiatives', 'lessons', 'direct-tasks',
+                'shared-resources'}
 
 
 def prose(path):
@@ -103,3 +104,37 @@ def test_no_skill_names_a_host_the_plugin_does_not_run_in():
             text = read(path)
             for word in ('Remote Control', 'SendMessage', 'TeamCreate', '.claude/', 'CLAUDE.md', 'Skill tool'):
                 assert word not in text, f'{path}: {word}'
+
+
+def test_direct_tasks_skip_the_planner_but_keep_the_issue_review_and_merge():
+    pool, entry = prose(REFERENCES / 'pool.md'), prose(SKILLS / 'orchi/SKILL.md')
+    deliver = prose(SKILLS / 'orchi-deliver/SKILL.md')
+    for phrase in ('`orchi-deliver` with `direct: <brief>`', 'The Issue stays the shared record',
+                   'the Task review', '`<id> needs a planner: <reason>`', 'with `direct: #<m>`'):
+        assert phrase in pool, phrase
+    assert 'other than an Initiative\'s Epic or a Direct Task' in entry
+    assert 'the work is a [Direct Task](../orchi-core/references/pool.md#direct-tasks)' in deliver
+    assert 'continue with step 2 on that Issue' in deliver
+
+
+def test_shared_resources_go_to_one_crew_at_a_time_without_a_state_store():
+    pool, entry = prose(REFERENCES / 'pool.md'), prose(SKILLS / 'orchi/SKILL.md')
+    for phrase in ('`<id> needs <resource>: <why>`', '`<resource> yours`', '`<id> <resource> free`',
+                   'one crew at a time, in the order asked', 'keeps the holder and the queue in its conversation',
+                   'needs no grant', 'it holds whose change is done and checked, or undone'):
+        assert phrase in pool, phrase
+    assert '`<resource> free`: grant as Shared resources says' in entry
+
+
+def test_parallel_items_are_checked_for_shared_seams():
+    pool = prose(REFERENCES / 'pool.md')
+    assert 'compares the core files and shared seams their Issues name' in pool
+    assert 'core files and shared seams it changes' in prose(REFERENCES / 'readiness.md')
+    assert "both record the seam's agreed contract" in prose(REFERENCES / 'planning.md')
+
+
+def test_a_long_autonomous_run_shows_its_structure_to_the_user():
+    pool, review = prose(REFERENCES / 'pool.md'), prose(REFERENCES / 'review-delivery.md')
+    assert 'post a short structure note on the Initiative' in review
+    assert '`continue, or simplify first in <the next Epic>?`' in pool
+    assert 'starts no other Epic of the Initiative until they answer' in pool

@@ -96,10 +96,25 @@ why none exists and which evidence replaces it.
 6. Remove temporary logging and harnesses, and state the confirmed cause in the
    commit and the PR.
 
+## Contracts and migrations
+
+A consumer of another component's output (a file, a schema, a message, a plan) is
+tested against what the real producer emits: generate its fixture from the
+producer in the test, or add a check that fails when a copied fixture no longer
+matches the producer's output. A hand-copied fixture alone lets a producer change
+pass CI with a stale mock.
+
+A change that moves or renames persistent state (infrastructure-as-code resource
+addresses, database tables and columns, stored configuration keys) needs an
+offline migration test before its PR is ready: plan or apply the change against
+a copy of the old state and show that nothing is destroyed, recreated, or lost
+except what the Issue asks for.
+
 ## Review the tests
 
 For each changed behavior, check that tests exist at the planned seams, assert
 behavior rather than implementation, and have red evidence or a stated reason,
-and that each defect fix has a regression test or a reported missing seam. A
+that each defect fix has a regression test or a reported missing seam, and that
+contracts and migrations are tested as [above](#contracts-and-migrations). A
 suspect test is a defect when it leaves a requirement unverified; otherwise it
 is advisory.

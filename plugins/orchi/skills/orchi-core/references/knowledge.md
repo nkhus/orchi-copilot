@@ -41,6 +41,11 @@ for code. Read the owning page, not only search snippets. Proposed requirements
 do not prove implementation, and a passing unit test does not establish
 external provider behavior, production rollout, or operational readiness.
 
+Keep the root `README.md` a short entry point: what the product is, how to start,
+and links to the area pages that hold the details. Permanent comments and pages
+never cite working-document or decision-log IDs (such as `D4` or `T2-D4`): those
+documents are deleted at merge, so state the reason itself in plain words.
+
 ## Decisions
 
 A decision that still holds lives in the Decisions section of its area page:
@@ -84,6 +89,10 @@ known limitations change too. Record the result in the PR's `Documentation
 impact` section: the pages updated, or for each owning page left unchanged, the
 reason it still holds. Do not drop a row from the map to avoid updating its
 page; the review checks the map against the changed code.
+
+A change that renames, merges, or deletes a module, path, command, or output
+searches the documentation for the old names (`rg`), and fixes the paths,
+directory trees, and counts it finds: a link check misses stale prose.
 
 ## Move into current documentation
 

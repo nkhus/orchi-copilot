@@ -166,3 +166,22 @@ def test_the_first_run_is_findable_and_acceptance_waits_for_its_harness():
     deliver = prose("orchi-deliver/SKILL.md")
     assert "from a detached checkout of the PR head" in deliver and "stop it on `#<n> rework`" in deliver
     assert "and start no session" in deliver
+
+
+def test_one_reviewer_keeps_four_axes_including_simplicity():
+    reviewer, review = prose("orchi-core/roles/orchi-reviewer.md"), prose("orchi-core/references/review-delivery.md")
+    assert "four separate axes: Spec, Standards, Tests, and Simplicity" in reviewer
+    assert "Simplicity (most severe first):" in reviewer and "caller: <real callers, or none>" in reviewer
+    assert "Keep four axes apart" in review and "no real caller" in review
+
+
+def test_docs_contracts_and_preflight_rules_have_one_home():
+    knowledge, testing = prose("orchi-core/references/knowledge.md"), prose("orchi-core/references/testing.md")
+    assert "never cite working-document or decision-log IDs" in knowledge
+    assert "a link check misses stale prose" in knowledge
+    assert "## Contracts and migrations" in source("orchi-core/references/testing.md").read_text()
+    assert "what the real producer emits" in testing and "offline migration test" in testing
+    execution = prose("orchi-core/references/execution.md")
+    assert "the tool versions CI pins" in execution and "permission scopes the run needs" in execution
+    assert "decision-log IDs" in prose("orchi-core/roles/orchi-reviewer.md")
+
